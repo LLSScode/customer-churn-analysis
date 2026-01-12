@@ -1,0 +1,119 @@
+-- ==================================================
+-- CUSTOMER CHURN ANALYSIS USING SQL
+-- ==================================================
+
+-- 1. Total customers and overall churn rate
+SELECT 
+    COUNT(*) AS total_customers,
+    SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers,
+    ROUND(
+        SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*),
+        2
+    ) AS churn_rate
+FROM churn;
+
+---------------------------------------------------
+
+-- 2. Churn distribution
+SELECT 
+    Churn,
+    COUNT(*) AS customer_count
+FROM churn
+GROUP BY Churn;
+
+---------------------------------------------------
+
+-- 3. Churn by gender
+SELECT 
+    gender,
+    COUNT(*) AS total_customers,
+    SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers
+FROM churn
+GROUP BY gender;
+
+---------------------------------------------------
+
+-- 4. Churn by Senior Citizen status
+SELECT 
+    SeniorCitizen,
+    COUNT(*) AS total_customers,
+    SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers
+FROM churn
+GROUP BY SeniorCitizen;
+
+---------------------------------------------------
+
+-- 5. Churn by Internet Service type
+SELECT 
+    InternetService,
+    COUNT(*) AS total_customers,
+    SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers
+FROM churn
+GROUP BY InternetService;
+
+---------------------------------------------------
+
+-- 6. Average Monthly Charges (Churned vs Retained)
+SELECT 
+    Churn,
+    ROUND(AVG(MonthlyCharges), 2) AS avg_monthly_charges
+FROM churn
+GROUP BY Churn;
+
+---------------------------------------------------
+
+-- 7. Tenure-based churn segmentation
+SELECT 
+    CASE
+        WHEN tenure < 12 THEN '0–12 months'
+        WHEN tenure BETWEEN 12 AND 24 THEN '12–24 months'
+        WHEN tenure BETWEEN 25 AND 48 THEN '25–48 months'
+        ELSE '48+ months'
+    END AS tenure_group,
+    COUNT(*) AS total_customers,
+    SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers
+FROM churn
+GROUP BY tenure_group
+ORDER BY tenure_group;
+
+---------------------------------------------------
+
+-- 8. High-risk churn customers
+SELECT 
+    customerID,
+    tenure,
+    MonthlyCharges,
+    TotalCharges
+FROM churn
+WHERE Churn = 'Yes'
+  AND tenure < 12
+  AND MonthlyCharges > 70
+ORDER BY MonthlyCharges DESC;
+
+---------------------------------------------------
+
+-- 9. High-value churned customers
+SELECT 
+    customerID,
+    tenure,
+    TotalCharges
+FROM churn
+WHERE Churn = 'Yes'
+ORDER BY TotalCharges DESC
+LIMIT 10;
+
+---------------------------------------------------
+
+-- 10. Create churn summary view
+CREATE VIEW churn_summary AS
+SELECT 
+    InternetService,
+    COUNT(*) AS total_customers,
+    SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned_customers
+FROM churn
+GROUP BY InternetService;
+
+---------------------------------------------------
+
+-- 11. Query churn summary view
+SELECT * FROM churn_summary;
